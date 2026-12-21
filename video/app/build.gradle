@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+def vc = (project.findProperty('vc') ?: '1').toInteger()
+android {
+    namespace 'com.adjisilus.videolegere'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.adjisilus.videolegere'
+        minSdk 24
+        targetSdk 34
+        versionCode vc
+        versionName "1.0.${vc}"
+    }
+    signingConfigs {
+        release {
+            storeFile file('../release.keystore')
+            storeType 'pkcs12'
+            storePassword 'video123'
+            keyAlias 'key'
+            keyPassword 'video123'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    lint { checkReleaseBuilds false }
+}
