@@ -1,0 +1,36 @@
+name: Build Video APK
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'video/**'
+      - '.github/workflows/build-video.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: video
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - uses: actions/cache@v4
+        with:
+          path: video/release.keystore
+          key: keystore-video-v1
+      - run: |
+          [ -f release.keystore ] || keytool -genkeypair -keystore release.keystore -storetype PKCS12 -storepass video123 -keypass video123 -alias key -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Video"
+          gradle assembleRelease -Pvc=${{ github.run_number }}
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: video-v${{ github.run_number }}
+          files: video/app/build/outputs/apk/release/app-release.apk
