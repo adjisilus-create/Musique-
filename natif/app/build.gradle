@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+def vc = (project.findProperty('vc') ?: '1').toInteger()
+android {
+    namespace 'com.adjisilus.musiquelegere'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'com.adjisilus.musiquelegere.natif'
+        minSdk 24
+        targetSdk 34
+        versionCode vc
+        versionName "1.0.${vc}"
+    }
+    signingConfigs {
+        release {
+            storeFile file('../release.keystore')
+            storeType 'pkcs12'
+            storePassword 'musique123'
+            keyAlias 'key'
+            keyPassword 'musique123'
+        }
+    }
+    buildTypes { release { signingConfig signingConfigs.release } }
+    lint { checkReleaseBuilds false }
+}
+dependencies {
+    implementation 'androidx.media3:media3-exoplayer:1.4.1'
+    implementation 'androidx.media3:media3-session:1.4.1'
+}
